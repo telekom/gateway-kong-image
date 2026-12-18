@@ -31,6 +31,11 @@ COPY --from=jwt-keycloak-builder /tmp/*.rock /tmp/
 # Root needed for installing plugins
 USER root
 
+# Apply OS security updates (fixes shadow-utils CVE-2026-150246 in base image)
+RUN DEBIAN_FRONTEND=noninteractive apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends && \
+    rm -rf /var/lib/apt/lists/*
+
 # Install jwt-keycloak plugin
 ARG PLUGIN_VERSION=1.8.1-1
 RUN luarocks install /tmp/kong-plugin-jwt-keycloak-${PLUGIN_VERSION}.all.rock
