@@ -31,9 +31,11 @@ COPY --from=jwt-keycloak-builder /tmp/*.rock /tmp/
 # Root needed for installing plugins
 USER root
 
-# Apply OS security updates (fixes shadow-utils CVE-2026-150246 in base image)
+# Patch shadow-utils CVE-2026-150246 with pinned package versions for reproducible builds
 RUN DEBIAN_FRONTEND=noninteractive apt-get update && \
-    DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends --only-upgrade \
+      login=1:4.13+dfsg1-4ubuntu3.4 \
+      passwd=1:4.13+dfsg1-4ubuntu3.4 && \
     rm -rf /var/lib/apt/lists/*
 
 # Install jwt-keycloak plugin
